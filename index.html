@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Pro Tool</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+body {
+    margin:0;
+    font-family: Arial;
+    background:#0f172a;
+    color:white;
+}
+
+/* SPLASH SCREEN */
+#splash {
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:#0f172a;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    font-weight:bold;
+}
+
+/* TOP */
+.header {
+    text-align:center;
+    padding:15px;
+    font-size:20px;
+}
+
+/* SCREENS */
+.screen {
+    display:none;
+    padding-bottom:70px;
+}
+
+.active {
+    display:block;
+}
+
+/* CARDS */
+.card {
+    background:rgba(255,255,255,0.08);
+    margin:15px;
+    padding:15px;
+    border-radius:15px;
+}
+
+input {
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    margin-top:10px;
+}
+
+button {
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:#3b82f6;
+    color:white;
+    font-weight:bold;
+}
+
+button:active {
+    transform:scale(0.97);
+}
+
+#qrcode {
+    text-align:center;
+    margin-top:15px;
+}
+body {
+  background:#0f172a;
+  font-family: system-ui;
+  color:white;
+}
+
+.card {
+  background:#111827;
+  margin:12px;
+  padding:15px;
+  border-radius:16px;
+}
+
+button {
+  background:#00a884;
+  border:none;
+  padding:12px;
+  border-radius:12px;
+  color:white;
+}
+/* BOTTOM NAV */
+.nav {
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    display:flex;
+    background:#111827;
+}
+
+.nav button {
+    flex:1;
+    margin:0;
+    border-radius:0;
+    background:none;
+    font-size:12px;
+}
+
+.locked {
+    opacity:0.4;
+}
+.badge {
+    background:gold;
+    color:black;
+    padding:3px 6px;
+    border-radius:5px;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SPLASH -->
+<div id="splash">⚡ QR PRO TOOL</div>
+
+<!-- HEADER -->
+<div class="header">📱 QR Pro Tool <span class="badge">FREE</span></div>
+
+<!-- HOME SCREEN -->
+<div id="home" class="screen active">
+  
+</div>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<div class="card">
+<h3>Generate QR</h3>
+<input id="text" placeholder="Enter text">
+<button onclick="generateQR()">Generate</button>
+<div id="qrcode"></div>
+</div>
+
+<div class="card">
+<h3>Scan QR</h3>
+<button onclick="startScan()">Open Scanner</button>
+<div id="reader"></div>
+<p id="result"></p>
+</div>
+
+</div>
+
+<!-- PRO SCREEN -->
+<div id="pro" class="screen">
+
+<div class="card">
+<h3>🔒 PRO FEATURES</h3>
+
+<p>✔ Save History (Locked)</p>
+<p>✔ Custom Colors (Locked)</p>
+<p>✔ Bulk QR (Locked)</p>
+
+<button onclick="alert('Upgrade coming soon via Paystack')">
+Upgrade to Pro ₦5000
+</button>
+</div>
+
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="screen">
+
+<div class="card">
+<h3>Settings</h3>
+<p>Version: 1.0</p>
+<p>Status: Free User</p>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+<button onclick="openTab('home')">Home</button>
+<button onclick="openTab('pro')">Pro</button>
+<button onclick="openTab('settings')">Settings</button>
+</div>
+
+<script>
+
+/* SPLASH */
+setTimeout(()=>{
+    document.getElementById("splash").style.display="none";
+},2000);
+
+/* NAV */
+function openTab(tab){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(tab).classList.add("active");
+}
+
+/* QR GENERATE */
+function generateQR(){
+    let text = document.getElementById("text").value;
+    if(!text) return alert("Enter text");
+
+    document.getElementById("qrcode").innerHTML="";
+
+    new QRCode(document.getElementById("qrcode"),{
+        text:text,
+        width:200,
+        height:200
+    });
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+/* SCANNER */
+function startScan(){
+    let scanner = new Html5Qrcode("reader");
+
+    Html5Qrcode.getCameras().then(cameras=>{
+        scanner.start(
+            cameras[0].id,
+            { fps:10, qrbox:250 },
+            result=>{
+                document.getElementById("result").innerText="Scanned: "+result;
+                scanner.stop();
+            }
+        );
+    });
+}
+
+</script>
+
+</body>
+</html>
